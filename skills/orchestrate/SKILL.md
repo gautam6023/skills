@@ -50,6 +50,17 @@ Always pass `model`, `subagent_type` and `effort` explicitly when spawning, exac
 
 Split oversized work into smaller briefs before you reach for a bigger model.
 
+## Compute budget
+
+The laptop has 8 cores and 16 GB. It has hit load 63 with 18 GB of swap when heavy jobs, Docker and many agent sessions overlapped, and then every agent slows down.
+
+- **One heavy job at a time across all agents:** `dotnet build/test`, `flutter build/test`, `docker build`, a full Jest or Vitest suite. Agents that only read or edit can still run in parallel.
+- **Executors run only the tests for files they touched.** The orchestrator runs the full suite once, at the end.
+- **Check before a heavy job:** run `uptime`. If the 1-minute load is above 16, wait for it to drop instead of adding to it.
+- **Build Docker images one after another,** and stop compose stacks the task does not need.
+- **Prefer a local SDK over `docker run <sdk image>`,** which restores every package again.
+- **Headless `claude -p` runs:** pass `--strict-mcp-config` with only the servers the run needs. Otherwise each run starts its own copy of every MCP server.
+
 ## Scale calibration
 
 - **One-liner:** do it yourself, verify.
